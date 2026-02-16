@@ -211,7 +211,7 @@ export default function SettingsPage() {
             }
           />
 
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <Button variant="outline">Change password</Button>
 
             <Button variant="ghost" className="text-red-600 hover:bg-red-50">

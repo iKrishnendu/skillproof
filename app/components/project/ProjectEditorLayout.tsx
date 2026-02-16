@@ -37,7 +37,7 @@ export default function ProjectEditorLayout({
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
       {/* ================= PAGE HEADER ================= */}
-      <div className="mb-12 flex items-start justify-between gap-6">
+      <div className="mb-12 flex items-start flex-col sm:justify-between gap-6">
         {/* Left: Title */}
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>

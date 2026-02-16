@@ -15,11 +15,48 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{
+    name?: string;
+    email?: string;
+    password?: string;
+  }>({});
+
   const router = useRouter();
   const { toast } = useToast();
 
+  function validate() {
+    const newErrors: typeof errors = {};
+
+    // Name validation
+    if (!name.trim()) {
+      newErrors.name = "Full name is required.";
+    } else if (name.trim().length < 2) {
+      newErrors.name = "Name must be at least 2 characters.";
+    }
+
+    // Email validation
+    if (!email.trim()) {
+      newErrors.email = "Email is required.";
+    } else if (!email.includes("@")) {
+      newErrors.email = "Enter a valid email address.";
+    }
+
+    // Password validation
+    if (!password) {
+      newErrors.password = "Password is required.";
+    } else if (password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    if (!validate()) return;
+
     setLoading(true);
 
     try {
@@ -29,7 +66,7 @@ export default function RegisterPage() {
         {
           method: "POST",
           body: JSON.stringify({ name, email, password }),
-        }
+        },
       );
 
       // 2. Store token
@@ -118,18 +155,24 @@ export default function RegisterPage() {
               <Input
                 label="Full name"
                 placeholder="Your name"
-                required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setErrors((prev) => ({ ...prev, name: undefined }));
+                }}
+                error={errors.name}
               />
 
               <Input
                 label="Email address"
                 type="email"
                 placeholder="you@example.com"
-                required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErrors((prev) => ({ ...prev, email: undefined }));
+                }}
+                error={errors.email}
               />
 
               <Input
@@ -137,9 +180,12 @@ export default function RegisterPage() {
                 type="password"
                 placeholder="Create a password"
                 helperText="Use at least 8 characters."
-                required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                error={errors.password}
               />
 
               <Button type="submit" className="w-full" disabled={loading}>

@@ -14,11 +14,38 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
+    {},
+  );
   const router = useRouter();
   const { toast } = useToast();
 
+  function validate() {
+    const newErrors: typeof errors = {};
+
+    // email validation
+    if (!email) {
+      newErrors.email = "Email is required.";
+    } else if (!email.includes("@")) {
+      newErrors.email = "Enter a valid email address.";
+    }
+
+    // password validation
+    if (!password) {
+      newErrors.password = "Password is required.";
+    } else if (password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    if (!validate()) return;
+
     setLoading(true);
 
     try {
@@ -28,7 +55,7 @@ export default function LoginPage() {
         {
           method: "POST",
           body: JSON.stringify({ email, password }),
-        }
+        },
       );
 
       // 2. Store token
@@ -114,23 +141,33 @@ export default function LoginPage() {
 
             {/* Form */}
             <form className="space-y-5" onSubmit={handleSubmit}>
-              <Input
-                label="Email address"
-                type="email"
-                placeholder="you@example.com"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+              <div>
+                <Input
+                  label="Email address"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
+                  error={errors.email}
+                />
+              </div>
 
-              <Input
-                label="Password"
-                type="password"
-                placeholder="Enter your password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div>
+                <Input
+                  label="Password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setErrors((prev) => ({ prev, password: undefined }));
+                  }}
+                  error={errors.password}
+                />
+              </div>
 
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">
